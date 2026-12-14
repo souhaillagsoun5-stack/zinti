@@ -444,6 +444,21 @@ dialog#cart[open]{animation:cIn .4s cubic-bezier(.2,.7,.2,1)}@keyframes cIn{from
 .mos span{position:absolute;inset:auto 0 0;padding:14px 16px;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;background:linear-gradient(transparent,rgba(20,14,12,.7))}
 .mos em{position:absolute;top:8px;inset-inline-end:10px;font-style:normal;font-size:.56rem;opacity:.75;background:rgba(20,14,12,.35);padding:1px 6px}
 @media(max-width:700px){.mos{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:42vw}.mos a:nth-child(4){grid-column:auto}.icons.slim{grid-template-columns:repeat(2,minmax(0,1fr))}.icons.slim div:nth-child(3){border-inline-start:0}.hero2{min-height:78vh}}
+
+/* ===== v11 : intro claire « liquide » (fond crème, gouttes rose qui deviennent le logo puis le kit) ===== */
+.cine{background:#F7F1EA;color:#2B201C;height:300vh}
+.cine-stick{grid-template-rows:auto 1fr}
+.cine-art{inset:10vh 0 4vh}
+.cine-txt{position:absolute;top:clamp(18px,5vh,56px);inset-inline-start:clamp(18px,5vw,72px);text-align:start;padding:0;max-width:min(440px,44vw);align-self:start}
+.cine .over{opacity:.6;font-size:.7rem}
+.cine-h{font-family:var(--sans);font-weight:800;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(1.3rem,2.6vw,2.1rem);line-height:1.05;min-height:2.2em}
+.cine-h em{font-style:normal;color:#9A5458}
+.cine-cta{justify-content:flex-start;margin-top:14px;gap:8px}
+.cine .btn{background:#2B201C;color:#F7F1EA;min-height:40px;padding:0 18px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;border-radius:2px}
+.cine .btn.ghost{background:transparent;color:#2B201C;border:1px solid #2B201C}
+.cine-bar{background:#9A5458}
+.cine-hint{color:#2B201C}
+@media(max-width:700px){.cine-txt{max-width:none;inset-inline-end:18px}.cine-art{inset:26vh 0 2vh;overflow:hidden}.cine-art svg{position:absolute;left:50%;top:0;transform:translateX(-50%);width:170vw;max-width:none;height:auto;max-height:none}}
 </style>
 </head>
 <body>
@@ -848,16 +863,14 @@ Object.assign(ART, {
  roller: SA('#EEE3D9','#E2D0C1','<rect x="100" y="120" width="200" height="110" rx="55" fill="#B9787A"/><path d="M110 150h180M110 175h180M110 200h180" stroke="#fff" stroke-opacity=".35" stroke-width="6"/><rect x="185" y="225" width="30" height="130" rx="15" fill="#2B201C"/>')
 });
 ART.pedestal = `<svg viewBox="0 0 400 500" role="img" aria-label="Kit Boucles"><defs><radialGradient id="pl" cx="50%" cy="30%" r="60%"><stop offset="0" stop-color="#3a2f2a"/><stop offset="1" stop-color="#14100E"/></radialGradient></defs><rect width="400" height="500" fill="url(#pl)"/><ellipse cx="200" cy="420" rx="150" ry="26" fill="#000" opacity=".45"/><path d="M70 340h260l-14 80H84Z" fill="#D9D0C6"/><path d="M70 340h260v-18H70Z" fill="#EDE6DE"/><g opacity=".25" fill="#8a7b70"><circle cx="120" cy="380" r="3"/><circle cx="210" cy="395" r="2"/><circle cx="270" cy="372" r="3"/><circle cx="160" cy="400" r="2"/></g><path d="M100 300c30-130 170-130 200 0" fill="none" stroke="#B9787A" stroke-width="36" stroke-linecap="round"/><path d="M100 300c30-130 170-130 200 0" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 22"/><circle cx="104" cy="306" r="20" fill="none" stroke="#E4A9A6" stroke-width="9"/><circle cx="296" cy="306" r="20" fill="none" stroke="#E4A9A6" stroke-width="9"/></svg>`;
-const CINE = `<svg viewBox="0 0 800 560" aria-hidden="true"><defs><radialGradient id="cg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#B9787A" stop-opacity=".42"/><stop offset="1" stop-color="#B9787A" stop-opacity="0"/></radialGradient><clipPath id="c-clip"><rect x="1" y="1" width="38" height="46" rx="3"/></clipPath></defs>
-<circle id="c-glow" cx="400" cy="240" r="290" fill="url(#cg)"/>
-<g id="c-s1" opacity="0"><g transform="translate(240 40) scale(8)"><rect x="1" y="1" width="38" height="46" rx="3" fill="#B9787A"/></g></g>
-<g transform="translate(240 40) scale(8)"><path id="c-arc" d="M4 1H36A3 3 0 0 1 39 4V44A3 3 0 0 1 36 47H4A3 3 0 0 1 1 44V4A3 3 0 0 1 4 1Z" fill="none" stroke="#F7F1EA" stroke-width=".35"/></g>
-<g id="c-arc2" opacity="0"><g transform="translate(240 40) scale(8)"><rect x="4" y="4" width="32" height="40" rx="1.2" fill="none" stroke="#F7F1EA" stroke-width=".25" opacity=".7"/></g></g>
-<g transform="translate(240 40) scale(8)"><g clip-path="url(#c-clip)"><g id="c-s2" opacity="0"><path d="M11.5 47V31.5C7.6 26 9.8 15.4 20 8.6C30.2 15.4 32.4 26 28.5 31.5V47Z" fill="#14100E" transform="translate(0 0)"/></g></g></g>
-<g id="c-m1" opacity="0"><g transform="translate(240 40) scale(8)"><path d="M20.00 18.10L21.38 21.17L24.53 19.97L23.33 23.12L26.40 24.50L23.33 25.88L24.53 29.03L21.38 27.83L20.00 30.90L18.62 27.83L15.47 29.03L16.67 25.88L13.60 24.50L16.67 23.12L15.47 19.97L18.62 21.17Z" fill="#B9787A"/></g></g>
-<g id="c-m2" opacity="0"><g transform="translate(240 40) scale(8)"><path d="M20.00 18.10L21.38 21.17L24.53 19.97L23.33 23.12L26.40 24.50L23.33 25.88L24.53 29.03L21.38 27.83L20.00 30.90L18.62 27.83L15.47 29.03L16.67 25.88L13.60 24.50L16.67 23.12L15.47 19.97L18.62 21.17Z" fill="none" stroke="#F7F1EA" stroke-width=".2"/></g></g>
-<g id="c-p" opacity="0"><g transform="translate(240 40) scale(8)"><circle cx="20" cy="24.5" r="1" fill="#F7F1EA"/></g></g>
-<text x="400" y="488" text-anchor="middle" fill="#F7F1EA" font-family="Playfair Display, Georgia, serif" font-size="54" letter-spacing="22" id="c-wm" opacity="0">ZINTI</text>
+const CINE = `<svg viewBox="0 0 800 560" aria-hidden="true"><defs><filter id="goo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceGraphic" stdDeviation="12" result="b"/><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 30 -13"/></filter><linearGradient id="lq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9787A"/><stop offset="1" stop-color="#7E3F44"/></linearGradient><clipPath id="c-door"><path transform="translate(240 40) scale(8)" d="M11.5 47V31.5C7.6 26 9.8 15.4 20 8.6C30.2 15.4 32.4 26 28.5 31.5V47Z"/></clipPath><clipPath id="c-tile"><rect x="248" y="48" width="304" height="368" rx="24"/></clipPath></defs>
+<ellipse id="c-shadow" cx="400" cy="512" rx="230" ry="16" fill="#2B201C" opacity=".10"/>
+<g id="c-goo" filter="url(#goo)"><ellipse id="c-pool" cx="400" cy="494" rx="210" ry="26" fill="#9A5458"/><g id="c-drops"></g></g>
+<g id="c-logo" opacity="0"><rect x="248" y="48" width="304" height="368" rx="24" fill="url(#lq)"/><rect x="272" y="72" width="256" height="320" rx="9.6" fill="none" stroke="#F7F1EA" stroke-width="2" opacity=".55"/></g>
+<g id="c-win" opacity="0" clip-path="url(#c-door)"><rect x="312" y="104" width="176" height="320" fill="#F7F1EA"/><image id="c-img" href="img/curls.webp" x="296" y="88" width="208" height="336" preserveAspectRatio="xMidYMid slice" opacity="0"/></g>
+<g id="c-spikes" stroke="#7E3F44" stroke-width="5" stroke-linecap="round" opacity="0"><path d="M400 236.0L400.0 66.0" /><path d="M400 236.0L465.1 78.9" /><path d="M400 236.0L520.2 115.8" /><path d="M400 236.0L557.1 170.9" /><path d="M400 236.0L570.0 236.0" /><path d="M400 236.0L557.1 301.1" /><path d="M400 236.0L520.2 356.2" /><path d="M400 236.0L465.1 393.1" /><path d="M400 236.0L400.0 406.0" /><path d="M400 236.0L334.9 393.1" /><path d="M400 236.0L279.8 356.2" /><path d="M400 236.0L242.9 301.1" /><path d="M400 236.0L230.0 236.0" /><path d="M400 236.0L242.9 170.9" /><path d="M400 236.0L279.8 115.8" /><path d="M400 236.0L334.9 78.9" /></g>
+<g id="c-star" opacity="0"><path transform="translate(240 40) scale(8)" d="M20.00 18.10L21.38 21.17L24.53 19.97L23.33 23.12L26.40 24.50L23.33 25.88L24.53 29.03L21.38 27.83L20.00 30.90L18.62 27.83L15.47 29.03L16.67 25.88L13.60 24.50L16.67 23.12L15.47 19.97L18.62 21.17Z" fill="#9A5458" stroke="#F7F1EA" stroke-width=".35"/></g>
+<text x="400" y="540" text-anchor="middle" fill="#2B201C" font-family="Playfair Display, Georgia, serif" font-size="40" letter-spacing="20" id="c-wm" opacity="0">ZINTI</text>
 </svg>`;
 /* ============ PHOTOS D'AMBIANCE (Unsplash, ce ne sont PAS nos produits : crédits dans img/credits.md) ============ */
 const SVG_ART = { ...ART };
@@ -1074,32 +1087,35 @@ $('#r-prev').addEventListener('click', () => railStep(-1)); $('#r-next').addEven
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let cineStage = -1, cineReady = false;
 const clamp = (x, a=0, b=1) => Math.max(a, Math.min(b, x)), seg = (p, a, b) => clamp((p - a) / (b - a)), ease = x => 1 - Math.pow(1 - x, 3);
+const DROPS = (() => { const d = [], cols = 5, rows = 6; for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const k = d.length; d.push({ x0: 250 + ((k * 53) % 300), y0: 494, x1: 272 + i * 64, y1: 72 + j * 66, r: 46 + ((k * 7) % 10), dl: ((k * 37) % 30) / 100 }); } return d; })();
+let cineIntro = 0;
 function cineInit() {
   $('#cine-art').innerHTML = CINE; cineStage = -1; cineReady = true;
-  const arc = $('#c-arc'), L = arc.getTotalLength(); arc.style.strokeDasharray = L; arc.dataset.l = L;
+  $('#c-drops').innerHTML = DROPS.map((d,i) => `<circle id="cd${i}" cx="${d.x0}" cy="${d.y0}" r="0" fill="#9A5458"/>`).join('');
+  cineIntro = 0;
+  if (!RM) { const t0 = performance.now(); const step = now => { cineIntro = .16 * ease(Math.min(1, (now - t0) / 2200)); cine(); if (now - t0 < 2200 && view === 'accueil') requestAnimationFrame(step); }; requestAnimationFrame(step); }
   cine();
 }
 function cine() {
-  if (!cineReady || view !== 'accueil') return;
+  if (!cineReady || view !== 'accueil' || !$('#c-drops')) return;
   const el = $('#cine'), r = el.getBoundingClientRect(), span = el.offsetHeight - innerHeight;
-  const p = RM ? 1 : clamp(-r.top / (span || 1));
-  const a = ease(seg(p, 0, .3)), s = ease(seg(p, .18, .48)), m = ease(seg(p, .42, .68)), q = ease(seg(p, .6, .82));
-  const arc = $('#c-arc'), L = +arc.dataset.l;
-  arc.style.strokeDashoffset = L * (1 - a); $('#c-arc2').style.opacity = a;
-  $('#c-s1').style.opacity = s;
-  $('#c-s2').style.opacity = s; $('#c-s2').style.transform = `translate(0,${320 * (1 - s)}px)`;
-  const O = '400px 236px';
-  $('#c-m1').style.transformOrigin = $('#c-m2').style.transformOrigin = $('#c-p').style.transformOrigin = O;
-  $('#c-m1').style.opacity = m; $('#c-m1').style.transform = `rotate(${-225 * (1 - m)}deg) scale(${.2 + .8 * m})`;
-  $('#c-m2').style.opacity = m * (1 - q) * .9; $('#c-m2').style.transform = `rotate(${45 * m}deg) scale(${1 + 1.6 * q})`;
-  $('#c-p').style.opacity = q; $('#c-p').style.transform = `scale(${q})`;
-  $('#c-wm').style.opacity = q; $('#c-wm').style.transform = `translate(0,${24 * (1 - q)}px)`;
-  $('#c-glow').style.transform = `scale(${.6 + .5 * p})`; $('#c-glow').style.transformOrigin = '400px 240px';
-  $('#cine-bar').style.width = (p * 100) + '%';
-  $('#cine-hint').style.opacity = p > .08 ? 0 : .6;
-  $('#cine-cta').classList.toggle('on', p > .72);
-  const st = p < .34 ? 0 : p < .64 ? 1 : 2;
-  if (st !== cineStage) { cineStage = st; const h = $('#cine-h'); h.classList.add('sw'); setTimeout(() => { h.innerHTML = t('cine_stages')[st]; h.classList.remove('sw'); }, cineStage === -1 ? 0 : 200); if (st === 2) track('cine_end'); }
+  const p0 = RM ? 1 : clamp(-r.top / (span || 1)), p = Math.max(p0, cineIntro);
+  // 1) gouttes qui montent du bassin et remplissent la tuile ; 2) la tuile nette apparaît ; 3) la porte s'ouvre sur le kit ; 4) l'étoile sort en pointes puis se pose
+  const rise = seg(p, .02, .42), solid = ease(seg(p, .36, .5)), door = ease(seg(p, .48, .64)), sp = seg(p, .58, .8), q = ease(seg(p, .74, .9));
+  DROPS.forEach((d,i) => { const k = ease(clamp((rise - d.dl) / (1 - d.dl))); const c = document.getElementById('cd' + i); if (!c) return;
+    c.setAttribute('cx', (d.x0 + (d.x1 - d.x0) * k).toFixed(1)); c.setAttribute('cy', (d.y0 + (d.y1 - d.y0) * k - Math.sin(k * Math.PI) * 60).toFixed(1)); c.setAttribute('r', (d.r * Math.min(1, k * 3)).toFixed(1)); });
+  $('#c-pool').setAttribute('rx', (210 * (1 - .85 * ease(rise))).toFixed(1)); $('#c-pool').setAttribute('ry', (26 * (1 - .8 * ease(rise))).toFixed(1));
+  $('#c-goo').style.opacity = 1 - solid; $('#c-logo').style.opacity = solid;
+  $('#c-shadow').style.opacity = .1 * (1 - rise) + .06 * solid;
+  $('#c-win').style.opacity = door; $('#c-img').style.opacity = ease(seg(p, .56, .7));
+  const spk = Math.sin(clamp(sp) * Math.PI); $('#c-spikes').style.opacity = spk; $('#c-spikes').style.transformOrigin = '400px 236px'; $('#c-spikes').style.transform = `scale(${.15 + .85 * spk}) rotate(${45 * sp}deg)`;
+  $('#c-star').style.opacity = ease(seg(p, .66, .78)); $('#c-star').style.transformOrigin = '400px 236px'; $('#c-star').style.transform = `rotate(${-90 * (1 - ease(seg(p, .66, .8)))}deg) scale(${.4 + .6 * ease(seg(p, .66, .8))})`;
+  $('#c-wm').style.opacity = q; $('#c-wm').style.transform = `translate(0,${18 * (1 - q)}px)`;
+  $('#cine-bar').style.width = (p0 * 100) + '%';
+  $('#cine-hint').style.opacity = p0 > .08 ? 0 : .6;
+  $('#cine-cta').classList.add('on');
+  const st = p < .45 ? 0 : p < .72 ? 1 : 2;
+  if (st !== cineStage) { cineStage = st; const h = $('#cine-h'); h.classList.add('sw'); setTimeout(() => { h.innerHTML = t('cine_stages')[st]; h.classList.remove('sw'); }, 200); if (st === 2) track('cine_end'); }
 }
 addEventListener('scroll', () => requestAnimationFrame(cine), { passive:true });
 
