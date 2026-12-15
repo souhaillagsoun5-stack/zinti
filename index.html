@@ -313,7 +313,7 @@ body.prod .wa{bottom:88px}
 .adm .kpis div{background:var(--card);border-radius:16px;padding:14px 16px}.adm .kpis b{display:block;font-size:1.6rem;font-family:var(--serif)}.adm .kpis small{color:var(--soft)}
 .adm table{width:100%;border-collapse:collapse;font-size:.88rem;background:var(--card);border-radius:14px;overflow:hidden}
 .adm th,.adm td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}.adm th{font-size:.78rem;color:var(--soft);font-weight:700}
-.adm .tw{overflow-x:auto;margin-top:10px}.adm select{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.adm .buy{font-size:.85rem;line-height:1.45}.adm .buy a{color:var(--ink)}.adm .neg{color:#B23A48;font-weight:600}.adm .pos{color:#2E6B4F;font-weight:600}.adm .sup td{vertical-align:top}.adm .tw{overflow-x:auto;margin-top:10px}.adm select{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .adm h2{font-size:1.4rem;margin:30px 0 4px}.adm .wbar{display:inline-block;height:8px;border-radius:9px;background:var(--rose-ink);vertical-align:middle;margin-inline-end:8px}
 .adm .login{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.adm .login input{flex:1 1 240px;min-height:48px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
 @media(max-width:760px){.adm .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1047,6 +1047,58 @@ let admKey = '', admData = null;
 try { admKey = sessionStorage.getItem('zinti_adm') || ''; } catch(x) {}
 const admPost = body => fetch(CONFIG.orderEndpoint, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body) }).then(r => r.json());
 const nameOf = item => { const c = CATALOG.find(x => 'c' + x[0] === item); return c ? c[1] : (T.fr.SOON.find(x => x[0] === item) || [item, item])[1]; };
+/* Achat fournisseur : coûts et liens lus dans l'onglet privé « Fournisseurs » du Google Sheet (jamais dans ce code public).
+   Statut « Actif » = ce qu'on achète à chaque commande (une ligne par composant) ; « Secours » sert si aucun Actif. */
+const SHIP_COST = 35; // coût estimé d'un colis COD payé par Zinti (livraison offerte à la cliente)
+const safeUrl = u => /^https:\/\//.test(String(u||'')) ? String(u) : '';
+const salePrice = key => PRODUCTS[key] ? PRODUCTS[key].packs[0].price : ((CATALOG.find(x => 'c' + x[0] === key) || [])[4] || 0);
+function supPlan(key) {
+  const S = (admData.suppliers || []).filter(x => x.key === key);
+  const act = S.filter(x => x.status === 'Actif');
+  return act.length ? act : S.filter(x => x.status === 'Secours').slice(0, 1);
+}
+const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function orderNeeds(o) {
+  const need = {}, txt = String(o.items || ''), add = (k, n) => { if (n > 0) need[k] = (need[k] || 0) + n; };
+  Object.entries(PRODUCTS).forEach(([pid, P]) => {
+    [T.fr[P.key].name, T.ar[P.key] && T.ar[P.key].name].filter(Boolean).forEach(nm => {
+      const re = new RegExp(reEsc(nm) + ' · (\\d+) kit\\(s\\) × (\\d+)', 'g'); let m; while ((m = re.exec(txt))) add(pid, m[1] * m[2]);
+    });
+  });
+  if (!Object.keys(need).length) Object.entries(PRODUCTS).forEach(([pid, P]) => {
+    const names = [T.fr[P.key].name, T.ar[P.key] && T.ar[P.key].name];
+    if (names.includes(o.product)) add(pid, +o.pack || 1);
+    if (o.bump && names.includes(o.bump)) add(pid, 1);
+  });
+  return need;
+}
+function orderBuy(o) {
+  const lines = [], miss = []; let cost = 0, fee = 0;
+  Object.entries(orderNeeds(o)).forEach(([k, n]) => {
+    const plan = supPlan(k); if (!plan.length) { miss.push(k); return; }
+    plan.forEach(x => { const q = n * x.qty, c = q * x.price; cost += c; fee = Math.max(fee, x.fee); lines.push({ x, q, c }); });
+  });
+  cost += fee; // frais d'achat comptés une fois par commande (un seul panier chez le fournisseur)
+  const known = !miss.length && lines.length > 0;
+  return { lines, miss, cost, profit: known ? (+o.price || 0) - cost - SHIP_COST : null };
+}
+const mad = v => `${Math.round(v)} MAD`;
+function buyCell(o) {
+  const b = orderBuy(o);
+  if (!b.lines.length) return '<small>Aucun fournisseur « Actif » pour ce produit (onglet Fournisseurs).</small>';
+  return `<div class="buy">${b.lines.map(l => { const u = safeUrl(l.x.link); return `${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(l.x.part)}</a>` : esc(l.x.part)} ×${l.q} · ${mad(l.c)}`; }).join('<br>')}<br>Coût ${mad(b.cost)} + colis ${SHIP_COST} · <span class="${b.profit < 0 ? 'neg' : 'pos'}">marge ${b.profit == null ? '?' : mad(b.profit)}</span>${b.miss.length ? '<br><small>Manque : ' + esc(b.miss.join(', ')) + '</small>' : ''}</div>`;
+}
+function supSection() {
+  const S = admData.suppliers || [];
+  if (!S.length) return `<h2>Fournisseurs</h2><p class="ccount">L'onglet privé « Fournisseurs » est vide. Dans Apps Script, exécute une fois la fonction setupFournisseurs : elle ajoute les fournisseurs relevés le 15/12/2026.</p>`;
+  const keys = [...new Set(S.map(x => x.key))];
+  const sum = keys.map(k => { const plan = supPlan(k), c = plan.reduce((a, x) => a + x.qty * x.price + x.fee, 0), p = salePrice(k), m = plan.length ? p - c - SHIP_COST : null;
+    return `<tr><td>${esc(S.find(x => x.key === k).product)}</td><td>${p ? mad(p) : '–'}</td><td>${plan.length ? mad(c) : '–'}</td><td>${SHIP_COST} MAD</td><td class="${m == null ? '' : m < 0 ? 'neg' : 'pos'}">${m == null ? 'pas de fournisseur actif' : mad(m) + (p ? ' (' + Math.round(100 * m / p) + ' %)' : '')}</td></tr>`; }).join('');
+  const all = S.map(x => { const u = safeUrl(x.link); return `<tr><td>${esc(x.status)}</td><td>${esc(x.product)}<br><small>${esc(x.part)} ×${esc(x.qty)}</small></td><td>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(x.supplier)}</a>` : esc(x.supplier)}<br><small>${esc(x.type)}</small></td><td>${mad(x.price)}${x.fee ? '<br><small>+ ' + mad(x.fee) + ' frais</small>' : ''}</td><td>${esc(x.days)} j</td><td><small>${esc(x.notes)}${x.date ? ' · relevé ' + esc(String(x.date).slice(0, 10)) : ''}</small></td></tr>`; }).join('');
+  return `<h2>Fournisseurs et marges</h2><p class="ccount">Marge estimée pour 1 kit = prix de vente − achat fournisseur − frais d'achat − colis (${SHIP_COST} MAD, estimation). Avant pub et retours. Modifie les prix et statuts directement dans l'onglet « Fournisseurs ».</p>
+  <div class="tw"><table><thead><tr><th>Produit</th><th>Prix de vente</th><th>Achat + frais</th><th>Colis</th><th>Marge estimée</th></tr></thead><tbody>${sum}</tbody></table></div>
+  <div class="tw"><table class="sup"><thead><tr><th>Statut</th><th>Produit</th><th>Fournisseur</th><th>Prix</th><th>Délai</th><th>Notes</th></tr></thead><tbody>${all}</tbody></table></div>`;
+}
 function renderAdmin(msg='') {
   const el = $('#adm');
   if (!CONFIG.orderEndpoint) { el.innerHTML = `<h1>Espace gérant</h1><p class="lead">Le registre des commandes n'est pas encore connecté. Pour l'activer (15 minutes, gratuit) :</p><ol><li>Crée un Google Sheet « Zinti commandes ».</li><li>Extensions > Apps Script : colle le fichier apps-script.gs.</li><li>Propriétés du script : ajoute ADMIN_KEY (mot de passe de 12 caractères ou plus).</li><li>Déploie en Application Web (accès : tout le monde) et colle l'URL dans CONFIG.orderEndpoint.</li></ol><p>Ensuite cette page affiche les commandes, leur statut, les inscriptions « Préviens-moi » par produit et les KPI du site.</p>`; return; }
@@ -1058,12 +1110,13 @@ function renderAdmin(msg='') {
   const top = Object.entries(wl).sort((a,b) => b[1]-a[1]).slice(0, 15), max = top.length ? top[0][1] : 1;
   el.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><h1 style="margin:0">Espace gérant</h1><div class="row"><button class="btn ghost" type="button" id="adm-r">Actualiser</button><button class="btn ghost" type="button" id="adm-x">Se déconnecter</button></div></div>
   <p class="ccount">Mis à jour : ${new Date(admData.at).toLocaleString('fr-FR')}</p>
-  <div class="kpis"><div><b>${O.length}</b><small>commandes reçues</small></div><div><b>${n('À confirmer')}</b><small>à confirmer par téléphone</small></div><div><b>${done ? Math.round(100*deliv/done) + ' %' : '–'}</b><small>taux de livraison (livrées / livrées + refusées)</small></div><div><b>${rev} MAD</b><small>encaissé (commandes livrées)</small></div>
+  <div class="kpis"><div><b>${O.length}</b><small>commandes reçues</small></div><div><b>${n('À confirmer')}</b><small>à confirmer par téléphone</small></div><div><b>${done ? Math.round(100*deliv/done) + ' %' : '–'}</b><small>taux de livraison (livrées / livrées + refusées)</small></div><div><b>${rev} MAD</b><small>encaissé (commandes livrées)</small></div><div><b>${(() => { const P = O.filter(o => o.status === 'Livrée').map(o => orderBuy(o).profit).filter(v => v != null); return P.length ? mad(P.reduce((a,v) => a+v, 0)) : '–'; })()}</b><small>marge estimée (livrées, avant pub)</small></div><div><b>${O.filter(o => o.status === 'Confirmée').length}</b><small>à acheter chez le fournisseur (confirmées)</small></div>
   <div><b>${views}</b><small>vues des fiches produit</small></div><div><b>${views ? (100*O.length/views).toFixed(1) + ' %' : '–'}</b><small>conversion (commandes / vues)</small></div><div><b>${admData.waitlist.length}</b><small>inscriptions « Préviens-moi »</small></div><div><b>${Object.keys(wl).length}</b><small>produits demandés</small></div></div>
   <h2>Produits les plus demandés</h2><p class="ccount">Le premier de la liste est le prochain produit à tester.</p>
   <div class="tw"><table><thead><tr><th>Produit</th><th>Inscriptions</th></tr></thead><tbody>${top.map(([k,v]) => `<tr><td>${esc(nameOf(k))}</td><td><span class="wbar" style="width:${Math.max(6, 160*v/max)}px"></span>${v}</td></tr>`).join('') || '<tr><td colspan="2">Aucune inscription pour l\'instant.</td></tr>'}</tbody></table></div>
+  ${supSection()}
   <h2>Commandes</h2><p class="ccount">Change le statut après chaque appel : il est enregistré dans le Google Sheet et visible par la cliente dans « Suivre ma commande ».</p>
-  <div class="tw"><table><thead><tr><th>Date</th><th>Réf.</th><th>Cliente</th><th>Ville</th><th>Produit</th><th>Total</th><th>Statut</th></tr></thead><tbody>${O.map(o => `<tr><td>${esc(new Date(o.date).toLocaleDateString('fr-FR'))}</td><td>${esc(o.ref||'')}</td><td>${esc(o.name)}<br><a href="tel:${esc(String(o.phone).replace(/[^\d+]/g,''))}">${esc(o.phone)}</a></td><td>${esc(o.city)}<br><small>${esc(o.address)}${o.landmark ? ' · ' + esc(o.landmark) : ''}</small>${o.slot ? '<br><small>⏱ ' + esc(o.slot) + '</small>' : ''}</td><td>${esc(o.product)} x${esc(o.pack)}${o.items ? '<br><small>' + esc(o.items) + '</small>' : o.bump ? '<br><small>+ ' + esc(o.bump) + '</small>' : ''}</td><td>${esc(o.price)} MAD</td><td><select data-row="${o.row}" aria-label="Statut">${admData.statuses.map(s => `<option${s===o.status?' selected':''}>${esc(s)}</option>`).join('')}</select></td></tr>`).join('') || '<tr><td colspan="7">Aucune commande pour l\'instant.</td></tr>'}</tbody></table></div>`;
+  <div class="tw"><table><thead><tr><th>Date</th><th>Réf.</th><th>Cliente</th><th>Ville</th><th>Produit</th><th>Total</th><th>Achat fournisseur</th><th>Statut</th></tr></thead><tbody>${O.map(o => `<tr><td>${esc(new Date(o.date).toLocaleDateString('fr-FR'))}</td><td>${esc(o.ref||'')}</td><td>${esc(o.name)}<br><a href="tel:${esc(String(o.phone).replace(/[^\d+]/g,''))}">${esc(o.phone)}</a></td><td>${esc(o.city)}<br><small>${esc(o.address)}${o.landmark ? ' · ' + esc(o.landmark) : ''}</small>${o.slot ? '<br><small>⏱ ' + esc(o.slot) + '</small>' : ''}</td><td>${esc(o.product)} x${esc(o.pack)}${o.items ? '<br><small>' + esc(o.items) + '</small>' : o.bump ? '<br><small>+ ' + esc(o.bump) + '</small>' : ''}</td><td>${esc(o.price)} MAD</td><td>${buyCell(o)}</td><td><select data-row="${o.row}" aria-label="Statut">${admData.statuses.map(s => `<option${s===o.status?' selected':''}>${esc(s)}</option>`).join('')}</select></td></tr>`).join('') || '<tr><td colspan="8">Aucune commande pour l\'instant.</td></tr>'}</tbody></table></div>`;
 }
 async function admLoad(key) {
   try { const r = await admPost({ type:'admin', key }); if (!r.ok) { admData = null; renderAdmin('Clé refusée.'); return; } admKey = key; try { sessionStorage.setItem('zinti_adm', key); } catch(x) {} admData = r; renderAdmin(); }
