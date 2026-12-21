@@ -134,6 +134,10 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:700;margin-bottom:10px;p
 .box{background:var(--alt);border-radius:var(--r);padding:18px 20px}
 .box h3{font-family:var(--sans);font-size:1rem;font-weight:700;margin-bottom:8px}
 [dir=rtl] .box h3{font-family:'Tajawal'}
+.mag{border:1.5px solid #B4483F;background:#FFF4F1;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:.88rem;line-height:1.5;color:#5A1F1A}
+.mag p{margin:0}.mag p+p{margin-top:6px;padding-top:6px;border-top:1px solid #F0CFC8}.mag b{color:#9E2F26}
+.mag p[lang=ar]{font-family:'Tajawal',sans-serif;font-size:.95rem}
+.of.magc{color:#9E2F26;font-weight:700}
 .warn{font-size:.9rem;color:var(--soft);border-inline-start:3px solid var(--rose);padding-inline-start:12px}
 /* order form */
 .order{background:var(--card);border:1.5px solid var(--ink);border-radius:20px;padding:20px;display:grid;gap:12px}
@@ -573,6 +577,7 @@ dialog#cart[open]{animation:cIn .4s cubic-bezier(.2,.7,.2,1)}@keyframes cIn{from
         <div class="tags"><span class="tag" data-t="cod"></span><span class="tag soft" data-t="new"></span></div>
         <div><h1 id="p-name"></h1><p class="sub" id="p-sub"></p></div>
         <div class="price"><strong id="p-price"></strong><s id="p-was"></s><span class="save" id="p-save"></span></div>
+        <div class="mag" id="p-mag" role="note" hidden></div>
         <div class="cod" data-ic="cash"><span data-t="cod_note"></span></div>
         <p class="eta" data-ic="truck"><span id="p-eta"></span></p>
         <ul class="checks" id="p-checks" style="margin:0"></ul>
@@ -595,6 +600,7 @@ dialog#cart[open]{animation:cIn .4s cubic-bezier(.2,.7,.2,1)}@keyframes cIn{from
             <div class="sum"><span data-t="total"></span><span id="o-total"></span></div>
             <p class="note" data-t="ship_note"></p>
             <div class="f"><label class="commit"><input type="checkbox" id="o-commit"><span id="commit-t"></span></label><span class="err" data-t="e_commit"></span></div>
+            <div class="mag" id="o-mag" role="note" hidden></div>
             <button class="btn block" type="submit" id="o-btn" data-ic="cash"><span data-t="buy"></span></button>
             <button class="btn ghost block" type="button" id="o-add" data-t="add_cart"></button>
             <p class="note center" data-t="trust_line"></p>
@@ -874,6 +880,9 @@ const CINE = `<svg viewBox="0 0 800 560" aria-hidden="true"><defs><filter id="go
 </svg>`;
 /* ============ PHOTOS D'AMBIANCE (Unsplash, ce ne sont PAS nos produits : crédits dans img/credits.md) ============ */
 const SVG_ART = { ...ART };
+// Avertissement aimants (Loi 24-09 art. 31 : arabe obligatoire). Texte : doc 06_PRODUCT_VALIDATION, Blocker 6.
+const MAG_WARN = '<p lang="ar" dir="rtl"><b>تحذير:</b> يحتوي على مغناطيس قوي. يُحفظ بعيداً عن متناول الأطفال دون 14 سنة. لا يوضع في الفم. في حالة ابتلاع مغناطيس، توجّهوا فوراً إلى المستعجلات.</p><p lang="fr" dir="ltr"><b>Attention :</b> contient des aimants puissants. Tenir hors de portée des enfants de moins de 14 ans. Ne pas mettre à la bouche. En cas d’ingestion, aller immédiatement aux urgences.</p>';
+const hasMagnets = c => /aimant/i.test(c[1]) || c[8] === 'hijab';
 const PHOTOS = { hero:['hair','Timur Romanov'], curls:['curls','Houcine Ncib'], hijab:['hijab','Khaled Ghareeb'], mask:['mask','Skinby DrG'], socks:['socks','Abigail Ybarra'], cubes:['cubes','Marissa Grootes'], bottles:['bottles','Rachel Beck'], spray:['spray','jonathan ocampo'], roller:['roller','Paul Hanaoka'], lick:['lick','James Barker'], balls:['balls','Mads Leif Hansen'], hammam:['hammam','Alla Bila'], jersey:['jersey','Declan Sun'], priere:['priere','Ahmed Nishaath'], omra:['omra','Sinan Toy'], satin:['satin','Susan Wilkinson'], bonnet:['bonnet','Susan Wilkinson'], caftan:['caftan','Khalid Boutchich'], earrings:['earrings','Ruan Richard Rodrigues'], brushes:['brushes','Shamblen Studios'], closet:['closet','Cabri Caldwell'], spices:['spices','Zoshua Colah'], car:['car','Todd Jiang'], dates:['dates','VD Photography'], lunch:['lunch','Dana Sarsenbekova'], necklace:['necklace','Subham Hait'], rings:['rings','Daihana Monares'], bracelets:['bracelets','MAYANK GEHLOT'], handbag:['handbag','Irene Kredenets'], giftbox:['giftbox','Jess Bailey'], lantern:['lantern','mathieu gauzy'], hair:['hair','Timur Romanov'], palette:['palette','Shamblen Studios'], nails:['nails','Chelson Tamares'], cat:['cat','Willian Justen de Vasconcellos'], cattoy:['cattoy','Piotr Musioł'] };
 const photo = k => { const [f, by] = PHOTOS[k]; return `<figure class="ph"><img src="img/${f}.webp" alt="${esc(t('ph_alt'))}" loading="lazy" decoding="async"><figcaption>${esc(t('ph_tag'))} · ${esc(by)} / Unsplash</figcaption></figure>`; };
 Object.keys(PHOTOS).forEach(k => Object.defineProperty(ART, k, { get: () => photo(k), enumerable:true, configurable:true }));
@@ -972,7 +981,7 @@ function renderCatGrid() {
     const offer = role === 'A' ? `<p class="of add">${esc(t('cat_add'))}</p>` : `<p class="of">${esc(t('cat_pack2').replace('{p}', money(pair)).replace('{x}', money(price*2-pair)))}</p>`;
     const offerR = flag === 'R' ? `<p class="of reg">${esc(t('reg_note'))}</p>` : offer;
     const act = P ? `<a class="btn" href="#${live}" data-ev="cat_buy_${live}">${esc(t('cat_order'))}</a>` : wait.includes(key) ? `<p class="okw">${esc(t('notify_ok'))}</p>` : `<button class="btn ghost" type="button" data-soon="${key}">${ico('bell')}${esc(t('notify'))}</button>`;
-    return `<article>${favBtn(id)}<button class="open" type="button" data-qv="${id}" aria-label="${esc(name)}"><div class="art">${ART[ph]}</div><p class="seg">${esc(segN)}</p><h3>${esc(name)}</h3></button><div class="tags"><span class="tag${P?'':' wait'}">${esc(P ? t('cat_avail') : t('soon_tag'))}</span></div><p class="pr">${P ? '' : esc(t('planned')) + ' : '}${money(price)}</p>${offerR}${act}</article>`;
+    return `<article>${favBtn(id)}<button class="open" type="button" data-qv="${id}" aria-label="${esc(name)}"><div class="art">${ART[ph]}</div><p class="seg">${esc(segN)}</p><h3>${esc(name)}</h3></button><div class="tags"><span class="tag${P?'':' wait'}">${esc(P ? t('cat_avail') : t('soon_tag'))}</span></div><p class="pr">${P ? '' : esc(t('planned')) + ' : '}${money(price)}</p>${hasMagnets([id,fr,ar,sg,pr,p2,role,ph,live]) ? '<p class="of magc" lang="ar">⚠ فيه مغناطيس · Contient des aimants</p>' : ''}${offerR}${act}</article>`;
   }).join('') : `<p>${esc(t(cSeg === -2 ? 'fav_none' : 'cat_none'))}</p>`;
 }
 document.addEventListener('input', e => { if (e.target.id === 'c-q') { cQ = e.target.value; renderCatGrid(); } });
@@ -999,7 +1008,7 @@ function openQV(id, push=true) {
   const sim = CATALOG.filter(x => x[3] === sg && x[0] !== rid).slice(0, 4);
   const packs = role === 'A' ? `<p class="of add" style="color:var(--rose-ink);font-weight:700;margin:0">${esc(t('qv_adds'))}</p>` : `<div class="packs"><div><b>${money(price)}</b><small>${esc(t('qv_one'))}</small></div><div class="best"><b>${money(pair)}</b><small>${esc(t('qv_two'))} · ${esc(t('qv_save').replace('{x}', money(price*2-pair)))}</small></div></div>`;
   const act = P ? `<a class="btn" href="#${live}">${esc(t('cat_order'))}</a>` : wait.includes('c'+rid) ? `<p class="okw" style="color:var(--leaf);font-weight:700">${esc(t('notify_ok'))}</p>` : `<button class="btn" type="button" data-soon="c${rid}">${ico('bell')}${esc(t('notify'))}</button>`;
-  $('#qv').innerHTML = `<button class="x" type="button" data-qvclose aria-label="${esc(t('qv_close'))}">×</button><div class="qv"><div class="art">${favBtn(rid)}${ART[ph]}</div><div class="body"><p class="seg">${esc(CAT_SEGS[sg][lang==='ar'?1:0])}</p><h2 id="qv-t">${esc(name)}</h2>${flag === 'R' ? `<p class="of reg">${esc(t('reg_long'))}</p>` : ''}<p class="pr">${P ? '' : esc(t('planned')) + ' : '}${money(price)}</p>${packs}<ul>${t('qv_pts').map(x => `<li>${ico('check',1.8)}<span>${esc(x)}</span></li>`).join('')}</ul><div class="acts">${act}<a class="btn ghost" target="_blank" rel="noopener" data-ev="qv_share" href="https://wa.me/?text=${encodeURIComponent(name + ' · Zinti\n' + url)}">${esc(t('qv_share'))}</a></div>${P ? '' : `<p class="note">${esc(t('qv_note'))}</p>`}${sim.length ? `<div class="sim"><h3>${esc(t('qv_sim'))}</h3><div>${sim.map(x => `<button type="button" data-qv="${x[0]}"><img src="img/${PHOTOS[x[7]][0]}.webp" alt="" loading="lazy"><span>${esc(lang==='ar'?x[2]:x[1])}</span></button>`).join('')}</div></div>` : ''}</div></div>`;
+  $('#qv').innerHTML = `<button class="x" type="button" data-qvclose aria-label="${esc(t('qv_close'))}">×</button><div class="qv"><div class="art">${favBtn(rid)}${ART[ph]}</div><div class="body"><p class="seg">${esc(CAT_SEGS[sg][lang==='ar'?1:0])}</p><h2 id="qv-t">${esc(name)}</h2>${flag === 'R' ? `<p class="of reg">${esc(t('reg_long'))}</p>` : ''}<p class="pr">${P ? '' : esc(t('planned')) + ' : '}${money(price)}</p>${hasMagnets(c) ? `<div class="mag" role="note">${MAG_WARN}</div>` : ''}${packs}<ul>${t('qv_pts').map(x => `<li>${ico('check',1.8)}<span>${esc(x)}</span></li>`).join('')}</ul><div class="acts">${act}<a class="btn ghost" target="_blank" rel="noopener" data-ev="qv_share" href="https://wa.me/?text=${encodeURIComponent(name + ' · Zinti\n' + url)}">${esc(t('qv_share'))}</a></div>${P ? '' : `<p class="note">${esc(t('qv_note'))}</p>`}${sim.length ? `<div class="sim"><h3>${esc(t('qv_sim'))}</h3><div>${sim.map(x => `<button type="button" data-qv="${x[0]}"><img src="img/${PHOTOS[x[7]][0]}.webp" alt="" loading="lazy"><span>${esc(lang==='ar'?x[2]:x[1])}</span></button>`).join('')}</div></div>` : ''}</div></div>`;
   const d = $('#qv'); if (!d.open) { d.showModal ? d.showModal() : d.setAttribute('open',''); }
   d.scrollTop = 0; const b = d.querySelector('.body'); if (b) b.scrollTop = 0;
   if (push) history.replaceState(null, '', '#p/' + rid);
@@ -1289,6 +1298,7 @@ function renderProduct() {
   $('#p-incl').innerHTML = d.incl.map(x => `<li>${ico('gift')}<span>${esc(x)}</span></li>`).join('');
   $('#p-acc').innerHTML = `<details><summary>${esc(t('acc_how'))}</summary><div>${d.how}</div></details><details><summary>${esc(t('acc_ship'))}</summary><div>${esc(t('acc_ship_t'))}</div></details>`;
   $('#p-warn').textContent = d.warn;
+  $('#p-mag').innerHTML = MAG_WARN; $('#p-mag').hidden = P.key !== 'hijab';
   $('#p-how-t').innerHTML = d.steps_t;
   $('#p-steps').innerHTML = d.steps.map(([a,b],i) => `<div class="step"><b>0${i+1}</b><h3>${esc(a)}</h3><p>${esc(b)}</p></div>`).join('');
   $('#p-faq').innerHTML = faqHTML(d.faq);
@@ -1314,6 +1324,7 @@ function updatePrice() {
   $('#p-save').textContent = k.was ? t('save').replace('{x}', money(k.was - k.price)) : ''; $('#p-save').hidden = !k.was;
   $('#o-total').textContent = money(k.price + bumpPrice());
   $('#commit-t').textContent = t('commit').replace('{t}', money(k.price + bumpPrice()));
+  $('#o-mag').innerHTML = MAG_WARN; $('#o-mag').hidden = !(PRODUCTS[pid].key === 'hijab' || ($('#o-bump').checked && PRODUCTS[otherOf(pid)].key === 'hijab'));
   fillSlots();
   $('#s-price').textContent = `${kitLabel(k.n)} · ${money(k.price)}`;
 }
