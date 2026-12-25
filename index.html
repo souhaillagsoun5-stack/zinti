@@ -172,6 +172,8 @@ footer h4{font-size:.85rem;opacity:.6;margin:0 0 12px;font-weight:600}
 .wa{position:fixed;bottom:20px;inset-inline-end:20px;z-index:16;width:58px;height:58px;border-radius:50%;background:#25D366;color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
 .wa svg{width:30px;height:30px}
 body.prod .wa{bottom:88px}
+/* Mode lancement : seulement les 2 kits testés (CONFIG.launchOnly) */
+body.lo a[href="#catalogue"],body.lo #collection,body.lo .lo-hide{display:none!important}
 @media(min-width:861px){body.prod .wa{bottom:20px}}
 .view{display:none}.view.on{display:block}
 .rv{opacity:0;transform:translateY(16px);transition:opacity .7s,transform .7s}.rv.in{opacity:1;transform:none}
@@ -533,7 +535,7 @@ dialog#cart[open]{animation:cIn .4s cubic-bezier(.2,.7,.2,1)}@keyframes cIn{from
       <div class="cat-cta"><a class="btn" href="#catalogue" data-t="cat_cta" data-ev="home_catalogue"></a></div>
       <div class="rnav"><button type="button" id="r-prev" aria-label="Précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="r-next" aria-label="Suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
     </div>
-    <div class="sec">
+    <div class="sec lo-hide">
       <div class="wrap"><div class="center rv"><h2 data-h="home_colls_t"></h2></div>
       </div><div class="fbc" id="h-colls"></div>
     </div>
@@ -554,7 +556,7 @@ dialog#cart[open]{animation:cIn .4s cubic-bezier(.2,.7,.2,1)}@keyframes cIn{from
         </div>
       </div>
     </div>
-    <div class="sec" style="padding-bottom:0">
+    <div class="sec lo-hide" style="padding-bottom:0">
       <div class="wrap center rv"><h2 data-h="mos_t"></h2></div>
       <div class="mos" id="h-mos"></div>
     </div>
@@ -691,6 +693,7 @@ const CONFIG = {
   orderEndpoint: '',
   metaPixel: '',         // ID du pixel Meta (Facebook/Instagram), optionnel
   tiktokPixel: '',       // ID du pixel TikTok, optionnel
+  launchOnly: true,     // true = le site montre seulement Kit Boucles + Kit Hijab (+ Duo). false = remet catalogue, collections et « Bientôt »
   duoDiscount: 30,       // remise Duo en MAD     // URL de l'application Google Apps Script (voir apps-script.gs)
   currency: 'MAD'
 };
@@ -1207,7 +1210,7 @@ function renderCart() {
   <div class="two"><div class="f"><label for="c-land">${esc(t('f_land'))}</label><input id="c-land" placeholder="${esc(t('land_ph'))}"></div><div class="f"><label for="c-slot">${esc(t('f_slot'))}</label><select id="c-slot" data-slot></select></div></div>
   <div class="f"><label class="commit"><input type="checkbox" id="c-commit"><span>${esc(t('commit').replace('{t}', money(tot)))}</span></label><span class="err">${esc(t('e_commit'))}</span></div>
   <button class="btn block" type="submit" id="c-btn">${esc(t('ct_buy').replace('{t}', money(tot)))}</button><p class="note center">${esc(t('trust_line'))}</p></form>`
-  : `<div class="empty"><p>${esc(t('ct_empty'))}</p><a class="btn ghost" href="#catalogue" data-ctclose>${esc(t('ct_shop'))}</a></div>`;
+  : `<div class="empty"><p>${esc(t('ct_empty'))}</p><a class="btn ghost" href="${CONFIG.launchOnly ? '#accueil' : '#catalogue'}" data-ctclose>${esc(t('ct_shop'))}</a></div>`;
   const keep = {}; ['c-name','c-phone','c-city','c-addr','c-land','c-slot'].forEach(id => { const el = document.getElementById(id); if (el) keep[id] = el.value; });
   d.innerHTML = `<div class="ct"><div class="hd"><h2 id="ct-t">${esc(t('ct_title'))} · ${esc(t('ct_items').replace('{n}', cartN()))}</h2><button class="x" type="button" data-ctclose aria-label="${esc(t('qv_close'))}">✕</button></div><div class="bd">${body}</div></div>`;
   fillSlots(); Object.entries(keep).forEach(([id,v]) => { const el = document.getElementById(id); if (el) el.value = v; });
@@ -1264,10 +1267,10 @@ function renderMenu() {
   const fv = favs().length;
   const cols = CAT_SEGS.map(([fr,ar],i) => `<li><a href="#catalogue/${i}" data-mimg="${CPH[i]}" data-mclose><span>${esc(lang==='ar'?ar:fr)} <small>${CATALOG.filter(c => c[3] === i).length}</small></span></a></li>`).join('');
   $('#menu').innerHTML = `<div class="mn"><div class="l"><div class="hd"><button class="x" type="button" data-mclose aria-label="${esc(t('qv_close'))}">✕ <span>${esc(t('m_close'))}</span></button><button class="lang" type="button" data-mlang>${lang === 'ar' ? 'Français' : 'العربية'}</button></div>
-  <div><h3>${esc(t('m_colls'))}</h3><ol>${cols}</ol></div>
-  <div><h3>${esc(t('m_kits'))}</h3><ul><li><a href="#boucles" data-mclose>${esc(t('curls_name'))}</a></li><li><a href="#hijab" data-mclose>${esc(t('hijab_name'))}</a></li><li><a href="#duo" data-mclose>Duo · ${money(PRODUCTS.boucles.packs[0].price + PRODUCTS.hijab.packs[0].price - CONFIG.duoDiscount)}</a></li><li><a href="#catalogue" data-mclose>${esc(t('m_all'))} (${CATALOG.length})</a></li></ul></div>
-  <div><h3>${esc(t('m_help'))}</h3><ul><li><a href="#catalogue/-2" data-mfav data-mclose>♥ ${esc(t('m_favs'))} (${fv})</a></li><li><a href="#suivi" data-mclose>${esc(t('m_track'))}</a></li><li><a href="#livraison" data-mclose>${esc(t('nav_ship'))}</a></li></ul></div></div>
-  <div class="r">${CPH.map((p,i) => `<img src="img/${p}.webp" alt="" data-mi="${p}"${i===0?' class="on"':''} loading="lazy">`).join('')}<p>${esc(t('m_photo'))}</p></div></div>`;
+  ${CONFIG.launchOnly ? '' : `<div><h3>${esc(t('m_colls'))}</h3><ol>${cols}</ol></div>`}
+  <div><h3>${esc(t('m_kits'))}</h3><ul><li><a href="#boucles" data-mclose>${esc(t('curls_name'))}</a></li><li><a href="#hijab" data-mclose>${esc(t('hijab_name'))}</a></li><li><a href="#duo" data-mclose>Duo · ${money(PRODUCTS.boucles.packs[0].price + PRODUCTS.hijab.packs[0].price - CONFIG.duoDiscount)}</a></li>${CONFIG.launchOnly ? '' : `<li><a href="#catalogue" data-mclose>${esc(t('m_all'))} (${CATALOG.length})</a></li>`}</ul></div>
+  <div><h3>${esc(t('m_help'))}</h3><ul>${CONFIG.launchOnly ? '' : `<li><a href="#catalogue/-2" data-mfav data-mclose>♥ ${esc(t('m_favs'))} (${fv})</a></li>`}<li><a href="#suivi" data-mclose>${esc(t('m_track'))}</a></li><li><a href="#livraison" data-mclose>${esc(t('nav_ship'))}</a></li></ul></div></div>
+  <div class="r">${(CONFIG.launchOnly ? ['curls','hijab'] : CPH).map((p,i) => `<img src="img/${p}.webp" alt="" data-mi="${p}"${i===0?' class="on"':''} loading="lazy">`).join('')}<p>${esc(t('m_photo'))}</p></div></div>`;
 }
 function openMenu() { renderMenu(); const d = $('#menu'); if (!d.open) d.showModal ? d.showModal() : d.setAttribute('open',''); $('#mbtn').setAttribute('aria-expanded','true'); track('menu_open'); }
 function closeMenu() { const d = $('#menu'); if (d.open) d.close ? d.close() : d.removeAttribute('open'); $('#mbtn').setAttribute('aria-expanded','false'); }
@@ -1332,6 +1335,10 @@ function updatePrice() {
 function route() {
   let h = (location.hash || '#accueil').slice(1);
   let qvOpen = null;
+  if (CONFIG.launchOnly && (h === 'catalogue' || h.startsWith('catalogue/') || h.startsWith('p/') || h === 'collection')) {
+    const live = h.startsWith('p/') ? (CATALOG.find(c => String(c[0]) === h.split('/')[1]) || [])[8] : '';
+    h = PRODUCTS[live] ? live : 'accueil'; history.replaceState(null, '', '#' + h);
+  }
   if (h.startsWith('catalogue/')) { cSeg = +h.split('/')[1] || 0; if (!(cSeg >= 0 && cSeg < CAT_SEGS.length)) cSeg = -1; h = 'catalogue'; }
   else if (h.startsWith('p/')) { qvOpen = h.split('/')[1]; h = 'catalogue'; }
   else if (h === 'catalogue') cSeg = -1;
@@ -1343,6 +1350,7 @@ function route() {
   $$('.view').forEach(v => v.classList.remove('on'));
   $(pid ? '#v-produit' : '#v-' + view).classList.add('on');
   document.body.classList.toggle('prod', !!pid);
+  document.body.classList.toggle('lo', !!CONFIG.launchOnly);
   if (pid) { packIdx = 0; $('#order').classList.remove('ok'); $('#o-bump').checked = duo; $('#o-commit').checked = false; renderProduct(); }
   renderStatic(); if (view === 'suivi') { closeQV(); renderTrack(); } else if (view === 'admin') { closeQV(); if (admKey && !admData && CONFIG.orderEndpoint) admLoad(admKey); else renderAdmin(); } else if (view === 'catalogue') { renderCatalogue(); if (qvOpen) setTimeout(() => openQV(qvOpen, false), 0); else closeQV(); } else { closeQV(); if (!pid) { renderSoon(); renderHomeColls(); cineInit(); } }
   document.title = pid ? `${T[lang][PRODUCTS[pid].key].name} · Zinti` : view === 'catalogue' ? `${t('nav_cat')} · Zinti` : 'Zinti';
